@@ -1,0 +1,30 @@
+name: An ideology holds a wrong value
+description: A value that an ideology should not hold, or one that it lacks
+labels: [wrong-stance]
+body:
+  - type: input
+    id: ideology
+    attributes:
+      label: Ideology
+    validations:
+      required: true
+  - type: input
+    id: value
+    attributes:
+      label: Value
+    validations:
+      required: true
+  - type: dropdown
+    id: change
+    attributes:
+      label: What should change?
+      options: [It should hold the value, It should oppose the value, It should not be listed, The strength is wrong]
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why?
+      description: What the ideology says or does that shows it, with a source if you have one
+    validations:
+      required: true

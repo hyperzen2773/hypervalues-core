@@ -1,0 +1,20 @@
+name: Send a link
+description: A link you made (a value, an ideology, a picture, questions ...). If it is valid, it is listed in the community extension at once
+labels: [item-submission]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Make the link on the site's **Link** page (paste the JSON of a value, an ideology ... and copy the link it gives), or copy the link of an item with **Copy link** on its page. A bot reads it, checks what it holds, and if it is valid adds it to the **community** extension (not reviewed, and not chosen by anyone until they choose it). See CONTRIBUTING.md.
+  - type: textarea
+    id: link
+    attributes:
+      label: The link
+      description: The whole address, or only the code after the #
+      placeholder: https://.../link.html#a...
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: What is it?

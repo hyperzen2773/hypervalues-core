@@ -1,0 +1,28 @@
+name: Suggest a new ideology
+description: An ideology that the results do not have
+labels: [new-ideology]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Name of the ideology
+    validations:
+      required: true
+  - type: textarea
+    id: definition
+    attributes:
+      label: What is it?
+      description: A short paragraph, as the ideology itself would say it
+    validations:
+      required: true
+  - type: textarea
+    id: values
+    attributes:
+      label: Values it holds, and values it opposes
+      description: Use the names of the values as the quiz writes them (All Values lists them)
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: A source

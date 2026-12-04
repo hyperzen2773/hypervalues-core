@@ -1,0 +1,28 @@
+# What a pull request changes in the files of links, readable (a link itself cannot be read in a diff)
+name: review
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Get the site (its code reads links)
+        uses: actions/checkout@v4
+        with:
+          repository: hyperzen2773/hypervalues
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: What changed
+        env:
+          SITE: ${{ github.workspace }}/site
+        run: |
+          for f in links.txt community.txt; do
+            git show "origin/${{ github.base_ref }}:$f" > "$RUNNER_TEMP/old-$f" 2>/dev/null || : > "$RUNNER_TEMP/old-$f"
+            { echo "## $f"; node tools/links.js diff "$RUNNER_TEMP/old-$f" "$f"; echo; } >> "$GITHUB_STEP_SUMMARY"
+          done

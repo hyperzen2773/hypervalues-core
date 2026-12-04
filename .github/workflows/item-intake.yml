@@ -1,0 +1,75 @@
+# One link sent in an issue: read it, check it, and if it is valid add it to community.txt
+name: item-intake
+on:
+  issues:
+    types: [opened, edited]
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+concurrency:
+  group: item-intake
+jobs:
+  intake:
+    if: contains(github.event.issue.labels.*.name, 'item-submission')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the site (its code reads links)
+        uses: actions/checkout@v4
+        with:
+          repository: hyperzen2773/hypervalues
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read and check the link
+        id: intake
+        env:
+          BODY: ${{ github.event.issue.body }}
+          SITE: ${{ github.workspace }}/site
+        run: |
+          printf '%s' "$BODY" > "$RUNNER_TEMP/body.txt"
+          set +e
+          node tools/item_intake.js "$RUNNER_TEMP/body.txt" "$RUNNER_TEMP/result.json" --register > /dev/null
+          echo "listed=$(node -p "JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP + '/result.json','utf8')).listed === true")" >> "$GITHUB_OUTPUT"
+      - name: List it (a pull request that is merged at once)
+        id: merge
+        if: steps.intake.outputs.listed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          branch="community/issue-${ISSUE}"
+          git checkout -b "$branch"
+          git add community.txt
+          git commit -m "List the link sent in issue #${ISSUE}"
+          git push origin "$branch"
+          url=$(gh pr create --title "List the link sent in #${ISSUE}" --body "Checked by the bot: valid. Listed in the community extension as not reviewed." --base main --head "$branch")
+          if gh pr merge "$url" --squash --delete-branch; then echo "merged=true" >> "$GITHUB_OUTPUT"; else echo "merged=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Answer and label
+        uses: actions/github-script@v7
+        env:
+          MERGED: ${{ steps.merge.outputs.merged }}
+          RESULT: ${{ runner.temp }}/result.json
+        with:
+          script: |
+            const fs = require('fs');
+            const result = JSON.parse(fs.readFileSync(process.env.RESULT, 'utf8'));
+            const marker = '<!-- item-intake-report -->';
+            let report = result.report;
+            if (result.listed) report += process.env.MERGED === 'true' ? '\n\nThe list is updated.' : '\n\nThe change to the list is open as a pull request; a maintainer will merge it.';
+            const body = `${marker}\n${report}`;
+            const { owner, repo } = context.repo;
+            const number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: number });
+            const mine = comments.find(c => c.body && c.body.includes(marker));
+            if (mine) await github.rest.issues.updateComment({ owner, repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner, repo, issue_number: number, body });
+            const wanted = result.ok ? 'valid-link' : 'invalid-link';
+            const other = result.ok ? 'invalid-link' : 'valid-link';
+            await github.rest.issues.addLabels({ owner, repo, issue_number: number, labels: [wanted] });
+            try { await github.rest.issues.removeLabel({ owner, repo, issue_number: number, name: other }); } catch (e) { /* it was not there */ }
+            if (result.ok && (process.env.MERGED === 'true' || !result.listed)) await github.rest.issues.update({ owner, repo, issue_number: number, state: 'closed', state_reason: 'completed' });

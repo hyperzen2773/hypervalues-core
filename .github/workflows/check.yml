@@ -1,0 +1,30 @@
+# Reads every link of links.txt and community.txt, and runs the checks of the site on this data
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the site (its code reads links, and its checks)
+        uses: actions/checkout@v4
+        with:
+          repository: hyperzen2773/hypervalues
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read every link
+        env:
+          SITE: ${{ github.workspace }}/site
+        run: |
+          node tools/links.js check links.txt
+          node tools/links.js check community.txt
+      - name: Checks of the site, with this data
+        env:
+          HV_LINKS: ${{ github.workspace }}/links.txt
+        run: |
+          cd site
+          for f in check_scoring check_explore check_link; do echo "== $f"; node tools/$f.js || exit 1; done
+          node tools/report_blindspots.js --strict
+          python3 tools/check_definitions.py | tail -15

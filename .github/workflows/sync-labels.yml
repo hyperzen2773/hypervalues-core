@@ -1,0 +1,19 @@
+# Makes the labels of the repository the ones in .github/labels.yml. The issue forms only put a label on an issue if the
+# label already exists, and the bots look for these labels, so this has to run once: it does on the first push to main.
+name: sync-labels
+on:
+  push:
+    branches: [main]
+    paths: ['.github/labels.yml']
+  workflow_dispatch:
+permissions:
+  issues: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: EndBug/label-sync@v2
+        with:
+          config-file: .github/labels.yml
+          delete-other-labels: false
