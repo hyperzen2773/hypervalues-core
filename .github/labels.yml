@@ -1,6 +1,6 @@
-- {name: item-submission, color: 5319e7, description: A link someone sent in with the form}
-- {name: valid-link, color: 0e8a16, description: The link was read without errors}
-- {name: invalid-link, color: b60205, description: The link has errors}
-- {name: new-value, color: 0e8a16, description: A value to add}
-- {name: new-ideology, color: 0e8a16, description: An ideology to add}
-- {name: wrong-stance, color: fbca04, description: An ideology holds a value it should not, or lacks one}
+- {name: item-submission, color: "5319e7", description: "A link someone sent in with the form"}
+- {name: valid-link, color: "0e8a16", description: "The link was read without errors"}
+- {name: invalid-link, color: "b60205", description: "The link has errors"}
+- {name: new-value, color: "0e8a16", description: "A value to add"}
+- {name: new-ideology, color: "0e8a16", description: "An ideology to add"}
+- {name: wrong-stance, color: "fbca04", description: "An ideology holds a value it should not, or lacks one"}
