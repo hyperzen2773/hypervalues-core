@@ -2,7 +2,7 @@
 
 The data is in links (see the README). There are two ways to give a thing:
 
-- **A link, no pull request:** make it on the site's **Link** page (paste the JSON of the thing, copy the link), or copy the link of an existing item with **Copy link** on its page, then open an issue with **Send a link**. A bot checks it and adds it to `community.txt`.
+- **A link, no pull request:** make it on the site's **Link** page (paste the JSON of the thing, copy the link), or copy the link of an existing item with **Copy link** on its page, then open an issue with **Send a link**. A bot checks it and opens a pull request that adds it to `community.txt`; a maintainer merges it.
 - **A pull request:** `node tools/links.js export` the file you want to change, edit or add the JSON files, `import` them back, and open the pull request. Say in it what you change and why. The `review` check lists what the links change.
 
 What each kind of thing holds (the same as in EXTENSIONS.md of the site):

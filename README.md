@@ -28,7 +28,7 @@ A pull request gets a readable list of what its links change (the `review` check
 
 ## Sending a link without a pull request
 
-Open an issue with **Send a link**. A bot reads it, checks what it holds, and adds it to `community.txt`. Anyone can choose that extension; nobody gets it without choosing.
+Open an issue with **Send a link**. A bot reads it, checks what it holds, and opens a pull request that adds it to `community.txt`; a maintainer merges it. Anyone can choose that extension; nobody gets it without choosing.
 
 ## License
 

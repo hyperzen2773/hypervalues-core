@@ -7,22 +7,25 @@ jobs:
   review:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: Get the site (its code reads links)
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           repository: hyperzen2773/hypervalues
           path: site
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 20
+          node-version: 22
       - name: What changed
         env:
           SITE: ${{ github.workspace }}/site
+          BASE_REF: ${{ github.base_ref }}
         run: |
           for f in links.txt community.txt; do
-            git show "origin/${{ github.base_ref }}:$f" > "$RUNNER_TEMP/old-$f" 2>/dev/null || : > "$RUNNER_TEMP/old-$f"
+            git show "origin/${BASE_REF}:$f" > "$RUNNER_TEMP/old-$f" 2>/dev/null || : > "$RUNNER_TEMP/old-$f"
             { echo "## $f"; node tools/links.js diff "$RUNNER_TEMP/old-$f" "$f"; echo; } >> "$GITHUB_STEP_SUMMARY"
           done
