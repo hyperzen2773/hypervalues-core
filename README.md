@@ -20,6 +20,7 @@ node tools/links.js export links.txt my-folder                    # one readable
 # edit the files in my-folder, add new ones (the number in front of the name is the place)
 node tools/links.js import my-folder links.txt                    # makes the links again
 node tools/links.js diff old.txt links.txt                        # what changed, readable
+node tools/check_tools.js                                         # checks these tools themselves (on copies, in a temporary folder)
 ```
 
 You can also make a link without any tool: on the site's **Link** page, paste the JSON of a value, an ideology ... and copy the link it gives, then add it to the file.
