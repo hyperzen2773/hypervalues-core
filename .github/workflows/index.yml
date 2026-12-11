@@ -1,0 +1,30 @@
+# Rebuilds the index and the pictures that the Extensions page shows before anything is downloaded
+name: index
+on:
+  push:
+    branches: [main]
+    paths: [links.txt, community.txt, .github/workflows/index.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: index
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          repository: hyperzen2773/hypervalues
+          path: site
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: node site/tools/build_index.js .
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add links.index.json community.index.json preview
+          git diff --cached --quiet || (git commit -m "Rebuild the index" && git push)
